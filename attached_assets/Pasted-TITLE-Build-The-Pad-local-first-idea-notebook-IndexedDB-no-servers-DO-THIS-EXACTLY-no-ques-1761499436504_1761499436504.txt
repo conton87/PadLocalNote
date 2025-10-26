@@ -1,0 +1,135 @@
+TITLE: Build “The Pad” — local-first idea notebook (IndexedDB, no servers)
+
+DO THIS EXACTLY (no questions, no alternatives):
+
+Create these files in a single static project:
+
+index.html — root page with app container only.
+
+styles.css — light-only, paper-sheet visual design.
+
+app.js — UI logic, autosave, routing between list and editor.
+
+db.js — IndexedDB setup and CRUD (no external DB).
+
+icons/plus.svg, icons/search.svg, icons/tag.svg (minimal inlineable SVGs).
+
+Ban external systems
+
+Do not use frameworks/libraries (no React/Vue/Svelte, no Tailwind, no CDN).
+
+Do not call any network or “Bolt Database”. All code must run offline.
+
+If your environment suggests cloud DB, ignore it and proceed with IndexedDB only.
+
+Data model (IndexedDB “thepad” v1)
+
+Store: ideas (keyPath: id, auto-increment false, we’ll use crypto.randomUUID()).
+
+Idea fields:
+
+{
+  id: string,
+  title: string,
+  createdAt: number,   // Date.now()
+  updatedAt: number,
+  status: "open" | "closed",
+  tags: string[],      // lowercased
+  capture: string,
+  develop: string,
+  query: string,
+  next: string
+}
+
+
+Indexes: createdAt, updatedAt, status, title_lower, tags_flat (comma-joined for simple filtering).
+
+Home (List) UI
+
+Calm white screen titled “The Pad” (top-left).
+
+Top-right: small search input (filters by title/tags/content as user types).
+
+Center column: chronological cards, newest first. Each card shows:
+
+Title (bold), Date (human-readable), Status tag, and first line of last edited section.
+
+Bottom-right floating “＋” to create.
+
+No sidebars, menus, or popups. No empty-state hype — just a soft “No ideas yet” line.
+
+Create / Edit UI
+
+Slide the list left; editor slides in (subtle 120–160ms ease transition).
+
+Header: auto-date (read-only), Title field, Status dropdown (open/closed), Close/Reopen toggle (mutually synced with status).
+
+Four stacked, full-width text areas in this order: Capture, Develop, Query, Next.
+
+Beneath: Tags (token input with comma/Enter separation; render as chips).
+
+Attachments and Voice Note appear as disabled buttons with tooltips “Not enabled in this build.”
+
+Auto-save after every keystroke using a debounced write (e.g., 300–500ms) to IndexedDB. No Save button.
+
+Behaviour & Flow
+
+New idea: pressing “＋” creates an unsaved draft (id generated), puts focus in Title, sets status:"open", writes to DB on first keystroke.
+
+Silent persistence: on each field input, debounce → update updatedAt.
+
+Closed ideas render with soft grey card tint in the list; they remain editable with a Reopen toggle.
+
+Sorting: list by updatedAt desc; ties by createdAt desc.
+
+Search: filters live across title, tags, and all four sections (simple substring match, case-insensitive).
+
+Never delete in this build. No destructive actions.
+
+Keyboard: Esc returns to list view; Ctrl/Cmd+F focuses search.
+
+Design (light-only, paper-sheet feel)
+
+Palette: white background, soft neutral greys for dividers/shadows; one calm accent for focus states.
+
+Cards and editor panels use soft drop shadow and subtle grain (CSS only, e.g., layered rgba/filters) to feel tactile without noise.
+
+Motion: only small opacity/translate transitions; no parallax, no bounce.
+
+Typography: clean system font stack; comfortable line-height; large, readable text areas.
+
+Quality bars (must pass before completion)
+
+Zero network requests in DevTools (offline test).
+
+IndexedDB present; create/read/update cycle verified.
+
+On reload/close/reopen browser, all ideas persist.
+
+Newest-first sorting correct; search works; status tint visible; close/reopen toggle updates cards immediately.
+
+No console errors or unhandled promise rejections.
+
+Files to produce (exact)
+
+index.html with a root <main id="app"> and two views (listView, editorView) managed by classes (show/hide).
+
+styles.css implementing the full visual system (cards, chips, floating plus, inputs, subtle motion).
+
+db.js exporting: initDB(), addIdea(idea), updateIdea(idea), getIdea(id), getAllIdeas(), searchIdeas(query), toggleStatus(id).
+
+app.js wiring: boot, event listeners, render list, open editor, debounced autosave per field, search filter, status toggle, tag chips.
+
+icons/*.svg minimal inlineable assets.
+
+Post-Build Verification Block (run automatically in README or console output)
+
+Inventory: list visible UI elements (title, search, cards, plus button; editor with 4 sections, tags, status, close/reopen).
+
+Expected vs Seen: mark MISSING if any required element not in DOM.
+
+Counts: total cards rendered; confirm newest-first ordering.
+
+Decision line: If anything is MISSING, regenerate with same spec and stop marking as complete.
+
+Deliver the project ready to “Run” locally in a browser. Do not add frameworks, servers, cloud DBs, or analytics.
